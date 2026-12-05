@@ -1,0 +1,12 @@
+<resources>
+    <color name="roxo">#6750A4</color>
+    <color name="fundo">#FEF7FF</color>
+    <style name="AppTheme" parent="android:Theme.Material.Light.NoActionBar">
+        <item name="android:windowBackground">@color/fundo</item>
+        <item name="android:statusBarColor">@color/fundo</item>
+        <item name="android:navigationBarColor">@color/fundo</item>
+        <item name="android:windowLightStatusBar">true</item>
+        <item name="android:windowLightNavigationBar">true</item>
+        <item name="android:colorAccent">@color/roxo</item>
+    </style>
+</resources>

@@ -1,0 +1,633 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#6750A4">
+<title>Meu Mundo K-Drama</title>
+<style>
+  :root {
+    --primary: #6750A4; --on-primary: #fff;
+    --primary-container: #EADDFF; --on-primary-container: #21005D;
+    --secondary-container: #E8DEF8; --on-secondary-container: #1D192B;
+    --bg: #FEF7FF; --surface: #FFFFFF; --surface-2: #F3EDF7; --surface-3: #ECE6F0;
+    --text: #1D1B20; --muted: #625B71; --outline: #CAC4D0;
+    --star: #F5A623; --danger: #B3261E; --ok: #2E7D32;
+    --shadow: 0 1px 3px rgba(60,40,90,.12), 0 1px 2px rgba(60,40,90,.08);
+  }
+  [data-theme="dark"] {
+    --primary: #D0BCFF; --on-primary: #381E72;
+    --primary-container: #4F378B; --on-primary-container: #EADDFF;
+    --secondary-container: #4A4458; --on-secondary-container: #E8DEF8;
+    --bg: #141218; --surface: #1D1B20; --surface-2: #211F26; --surface-3: #2B2930;
+    --text: #E6E0E9; --muted: #CAC4D0; --outline: #49454F;
+    --star: #FFC857; --danger: #F2B8B5; --ok: #81C784;
+    --shadow: none;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; background: var(--bg); color: var(--text);
+    font-family: system-ui, -apple-system, "Roboto", "Segoe UI", sans-serif; font-size: 17px; }
+  button, input, select, textarea { font: inherit; color: inherit; }
+  button { cursor: pointer; border: 0; background: none; }
+  .wrap { max-width: 720px; margin: 0 auto; padding: 16px 16px 110px; }
+
+  header { display: flex; align-items: center; gap: 8px; padding: 6px 0 14px; }
+  header h1 { flex: 1; margin: 0; font-size: 1.35rem; font-weight: 700; letter-spacing: -.01em; }
+  header h1 span { color: var(--primary); white-space: nowrap; }
+  .icon-btn { width: 46px; height: 46px; border-radius: 50%; display: grid; place-items: center;
+    font-size: 1.35rem; background: var(--surface-2); }
+  .icon-btn:active { background: var(--surface-3); }
+
+  .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 16px; }
+  .stat { background: var(--primary-container); color: var(--on-primary-container);
+    border-radius: 20px; padding: 14px 12px; text-align: center; }
+  .stat b { display: block; font-size: 1.7rem; line-height: 1.1; }
+  .stat small { font-size: .8rem; opacity: .85; }
+
+  .search { display: flex; gap: 8px; margin-bottom: 12px; }
+  .search input { flex: 1; min-width: 0; border: 0; border-radius: 28px; padding: 13px 18px;
+    background: var(--surface-3); outline: none; }
+  .search input:focus { box-shadow: 0 0 0 2px var(--primary) inset; }
+  .search select { border: 0; border-radius: 28px; padding: 0 12px; background: var(--surface-3); max-width: 40%; }
+
+  .chips { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 6px; margin-bottom: 10px; scrollbar-width: none; }
+  .chips::-webkit-scrollbar { display: none; }
+  .chip { flex: none; padding: 9px 16px; border-radius: 12px; border: 1px solid var(--outline);
+    font-size: .92rem; white-space: nowrap; color: var(--muted); }
+  .chip.on { background: var(--secondary-container); color: var(--on-secondary-container); border-color: transparent; font-weight: 600; }
+
+  .list { display: grid; gap: 12px; }
+  .card { background: var(--surface); border-radius: 22px; padding: 16px; box-shadow: var(--shadow);
+    border: 1px solid var(--surface-3); }
+  .card-top { display: flex; gap: 10px; align-items: flex-start; }
+  .card-title { flex: 1; min-width: 0; text-align: left; padding: 0; }
+  .card-title h3 { margin: 0 0 4px; font-size: 1.12rem; line-height: 1.3; overflow-wrap: anywhere; }
+  .meta { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; color: var(--muted); font-size: .85rem; }
+  .badge { padding: 3px 10px; border-radius: 8px; font-size: .78rem; font-weight: 600;
+    background: var(--surface-3); color: var(--text); }
+  .badge.assistindo { background: var(--primary-container); color: var(--on-primary-container); }
+  .badge.concluido { background: #C8E6C9; color: #1B5E20; }
+  [data-theme="dark"] .badge.concluido { background: #1B5E20; color: #C8E6C9; }
+  .edit { font-size: 1.1rem; width: 40px; height: 40px; border-radius: 50%; color: var(--muted); }
+
+  .progress { display: flex; align-items: center; gap: 10px; margin-top: 14px; }
+  .step { width: 46px; height: 46px; border-radius: 14px; background: var(--surface-2);
+    font-size: 1.5rem; font-weight: 600; color: var(--primary); flex: none; }
+  .step.plus { background: var(--primary); color: var(--on-primary); }
+  .step:active { transform: scale(.94); }
+  .prog-mid { flex: 1; min-width: 0; }
+  .prog-label { font-size: .9rem; margin-bottom: 6px; text-align: center; }
+  .prog-label b { font-size: 1.05rem; }
+  .bar { height: 8px; background: var(--surface-3); border-radius: 8px; overflow: hidden; }
+  .bar i { display: block; height: 100%; background: var(--primary); border-radius: 8px; transition: width .25s; }
+
+  .stars { display: flex; gap: 2px; margin-top: 10px; }
+  .stars button { font-size: 1.6rem; line-height: 1; padding: 4px 3px; color: var(--outline); }
+  .stars button.on { color: var(--star); }
+  .obs { margin: 10px 0 0; font-size: .88rem; color: var(--muted); white-space: pre-wrap; overflow-wrap: anywhere; }
+
+  .section { margin: 14px 4px 2px; font-size: 1.05rem; color: var(--primary); }
+  .section small { color: var(--muted); font-weight: 400; margin-left: 4px; }
+  .section:first-child { margin-top: 0; }
+  .empty { text-align: center; color: var(--muted); padding: 50px 20px; }
+  .empty div { font-size: 3.5rem; margin-bottom: 8px; }
+
+  .fab { position: fixed; right: 20px; bottom: 24px; display: flex; align-items: center; gap: 8px;
+    background: var(--primary-container); color: var(--on-primary-container); padding: 18px 22px;
+    border-radius: 18px; font-weight: 700; font-size: 1rem;
+    box-shadow: 0 4px 10px rgba(60,40,90,.25); }
+  .fab span { font-size: 1.5rem; line-height: 0; }
+
+  dialog { border: 0; padding: 0; border-radius: 28px; background: var(--surface-2); color: var(--text);
+    width: min(560px, calc(100vw - 24px)); max-height: calc(100vh - 32px); }
+  dialog::backdrop { background: rgba(20,10,30,.45); }
+  .dlg { padding: 22px 20px 18px; }
+  .dlg h2 { margin: 0 0 16px; font-size: 1.3rem; }
+  .field { margin-bottom: 14px; }
+  .field label { display: block; font-size: .85rem; color: var(--muted); margin: 0 0 6px 4px; }
+  .field input, .field textarea, .field select { width: 100%; border: 1px solid var(--outline); border-radius: 14px;
+    padding: 12px 14px; background: var(--surface); outline: none; }
+  .field input:focus, .field textarea:focus { border-color: var(--primary); box-shadow: 0 0 0 1px var(--primary); }
+  .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .seg { display: flex; flex-wrap: wrap; gap: 6px; }
+  .seg button { padding: 9px 13px; border-radius: 12px; border: 1px solid var(--outline); font-size: .9rem; }
+  .seg button.on { background: var(--secondary-container); color: var(--on-secondary-container); border-color: transparent; font-weight: 600; }
+  .actions { display: flex; gap: 8px; justify-content: flex-end; align-items: center; margin-top: 18px; }
+  .actions .spacer { flex: 1; }
+  .btn { padding: 12px 20px; border-radius: 22px; font-weight: 600; color: var(--primary); }
+  .btn.fill { background: var(--primary); color: var(--on-primary); }
+  .btn.danger { color: var(--danger); padding-left: 8px; padding-right: 8px; }
+  .menu-item { display: flex; width: 100%; align-items: center; gap: 14px; padding: 14px 10px; border-radius: 14px; text-align: left; }
+  .menu-item:active { background: var(--surface-3); }
+  .menu-item span { font-size: 1.4rem; width: 30px; text-align: center; }
+  .menu-item small { display: block; color: var(--muted); font-size: .8rem; }
+  .err { color: var(--danger); font-size: .85rem; margin: -6px 0 10px 4px; display: none; }
+
+  .poster-btn { padding: 0; flex: none; }
+  .poster { width: 64px; height: 96px; border-radius: 12px; object-fit: cover; display: grid; place-items: center;
+    background: var(--surface-3); font-size: 1.6rem; }
+  .tm-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+  .btn.tonal { background: var(--secondary-container); color: var(--on-secondary-container); padding: 10px 16px; font-size: .92rem; }
+  .btn.link { padding: 10px 12px; font-size: .92rem; text-decoration: none; }
+  .tm-linked { display: none; gap: 12px; align-items: center; margin-bottom: 10px; padding: 8px; border-radius: 16px; background: var(--surface); }
+  .tm-linked.on { display: flex; }
+  .tm-linked img, .tm-item img, .tm-item .poster { width: 46px; height: 69px; border-radius: 8px; object-fit: cover; flex: none; font-size: 1.2rem; }
+  .tm-linked div, .tm-item div { flex: 1; min-width: 0; font-size: .92rem; }
+  .tm-linked small, .tm-item small { display: block; color: var(--muted); font-size: .8rem; }
+  .tm-linked .warn { color: var(--danger); }
+  .tm-results { display: grid; gap: 6px; margin-top: 10px; max-height: 45vh; overflow-y: auto; }
+  .tm-results:empty { display: none; }
+  .tm-item { display: flex; gap: 10px; align-items: center; text-align: left; padding: 8px; border-radius: 14px; background: var(--surface); }
+  .tm-item:active { background: var(--surface-3); }
+  .tm-msg { color: var(--muted); font-size: .9rem; padding: 6px 4px; }
+  .credit { color: var(--muted); font-size: .75rem; margin: 12px 4px 0; line-height: 1.4; }
+  .toast { position: fixed; left: 50%; bottom: 100px; transform: translateX(-50%) translateY(20px);
+    background: #322F35; color: #F5EFF7; padding: 13px 20px; border-radius: 12px; font-size: .95rem;
+    opacity: 0; pointer-events: none; transition: .25s; max-width: calc(100vw - 32px); text-align: center; z-index: 10; }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>💜 Meu Mundo <span>K-Drama</span></h1>
+    <button class="icon-btn" id="btnTheme" aria-label="Trocar tema">🌙</button>
+    <button class="icon-btn" id="btnMenu" aria-label="Menu">⋮</button>
+  </header>
+
+  <section class="stats">
+    <div class="stat"><b id="stWatching">0</b><small>Assistindo</small></div>
+    <div class="stat"><b id="stWant">0</b><small>Quero assistir</small></div>
+    <div class="stat"><b id="stDone">0</b><small>Assistidos</small></div>
+  </section>
+
+  <div class="search">
+    <input id="q" type="search" placeholder="🔍 Buscar dorama..." autocomplete="off">
+    <select id="sort" aria-label="Ordenar">
+      <option value="recent">Recentes</option>
+      <option value="az">A–Z</option>
+      <option value="rating">Nota</option>
+    </select>
+  </div>
+  <nav class="chips" id="chips"></nav>
+  <main class="list" id="list"></main>
+</div>
+
+<button class="fab" id="btnAdd"><span>+</span> Adicionar</button>
+<div class="toast" id="toast"></div>
+
+<dialog id="dlgEdit">
+  <form class="dlg" id="form" method="dialog" novalidate>
+    <h2 id="formTitle">Novo dorama</h2>
+    <div class="field">
+      <label for="fTitulo">Nome do dorama</label>
+      <input id="fTitulo" autocomplete="off" placeholder="Ex.: Pousando no Amor">
+    </div>
+    <p class="err" id="errTitulo">Escreva o nome do dorama.</p>
+    <div class="field">
+      <div class="tm-linked" id="tmLinked"></div>
+      <div class="tm-actions">
+        <button type="button" class="btn tonal" id="btnTmSearch">🔍 Buscar capa e episódios</button>
+        <a class="btn link" id="lnkMdl" href="#" target="_blank" rel="noopener">MyDramaList ↗</a>
+      </div>
+      <div class="tm-results" id="tmResults"></div>
+    </div>
+    <div class="field">
+      <label for="fOnde">Onde assiste</label>
+      <input id="fOnde" list="plataformas" autocomplete="off" placeholder="Netflix, Viki...">
+      <datalist id="plataformas">
+        <option>Netflix</option><option>Viki</option><option>Prime Video</option><option>Disney+</option>
+        <option>Kocowa</option><option>Globoplay</option><option>Max</option><option>YouTube</option>
+      </datalist>
+    </div>
+    <div class="row2">
+      <div class="field"><label for="fEp">Episódio que parou</label><input id="fEp" type="number" inputmode="numeric" min="0"></div>
+      <div class="field"><label for="fEps">Total de episódios</label><input id="fEps" type="number" inputmode="numeric" min="0" placeholder="16"></div>
+    </div>
+    <div class="field"><label>Situação</label><div class="seg" id="fStatus"></div></div>
+    <div class="field"><label>Nota</label><div class="stars" id="fNota"></div></div>
+    <div class="field"><label for="fObs">Anotações</label><textarea id="fObs" rows="2" placeholder="Atores, o que achou, quem indicou..."></textarea></div>
+    <div class="actions">
+      <button type="button" class="btn danger" id="btnDel">Excluir</button>
+      <span class="spacer"></span>
+      <button type="button" class="btn" id="btnCancel">Cancelar</button>
+      <button type="submit" class="btn fill">Salvar</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="dlgConfirm">
+  <div class="dlg">
+    <h2>Excluir dorama?</h2>
+    <p id="confirmText"></p>
+    <div class="actions">
+      <button class="btn" id="cNo">Cancelar</button>
+      <button class="btn fill" id="cYes">Excluir</button>
+    </div>
+  </div>
+</dialog>
+
+<dialog id="dlgMenu">
+  <div class="dlg">
+    <h2>Opções</h2>
+    <button class="menu-item" id="mExport"><span>💾</span><div>Salvar cópia de segurança<small>Guarda todos os doramas num arquivo</small></div></button>
+    <button class="menu-item" id="mImport"><span>📂</span><div>Restaurar cópia de segurança<small>Traz os doramas de um arquivo salvo</small></div></button>
+    <input type="file" id="fileImport" accept="application/json,.json,text/plain" hidden>
+    <button class="menu-item" id="mCovers"><span>🖼️</span><div>Buscar capas automaticamente<small>Procura capa e nº de episódios dos doramas sem capa</small></div></button>
+    <p class="credit">Capas e dados de episódios: TMDB (themoviedb.org). Este app usa a API do TMDB, mas não é endossado nem certificado pelo TMDB.</p>
+    <div class="actions"><button class="btn" id="mClose">Fechar</button></div>
+  </div>
+</dialog>
+
+<script src="config.js"></script>
+<script>
+(() => {
+  const STORE = 'kdrama.v1', THEME = 'kdrama.theme';
+  const bridge = window.Android || null;
+  const STATUS = [['assistindo', 'Assistindo'], ['quero', 'Quero assistir'], ['concluido', 'Assistido']];
+  const OLD_STATUS = { pausado: 'assistindo', desisti: 'quero' };
+
+  // Lista inicial, carregada só na primeira vez que o app abre.
+  // [título, situação, episódio, anotação, onde assiste, id no TMDB (-1 = não buscar)]
+  const SEED = [
+    ['Dra. X', 'assistindo', 1, 'Vou assistir aos poucos. Começar no episódio 2.'],
+    ['A Noiva da Presilha Dourada', 'assistindo', 7],
+    ['O Desejo do Chefe', 'assistindo', 6, 'Com Sung Hoon'],
+    ['Uma Advogada Extraordinária (Japão)', 'assistindo', 6, '', '', 332713],
+    ['Amor, Doce Amor', 'assistindo', 7, 'Merry Berry Love'],
+    ['Loucos um pelo Outro', 'assistindo', 9],
+    ['Entre Nossos Passos', 'assistindo', 0, 'Não anotei em que episódio parei'],
+    ['Never Ending Summer', 'assistindo', 0], ['Um Sonho até Você', 'assistindo', 0],
+['A Garota Obediente', 'assistindo', 0],
+    ['A Mesa Final', 'assistindo', 0], ['Luz em Dias de Chuva ☔️', 'assistindo', 0, '', '', 307853],
+    ['Nine to Six', 'assistindo', 0],
+    ['Amor nas Entrelinhas', 'concluido', 0, 'Chinês'], ['Febre da Primavera', 'concluido', 0, '', '', 280948],
+    ['Positively Yours', 'concluido'], ['Nosso Universo', 'concluido'], ['Namorada por Assinatura', 'concluido'],
+    ['A Coroa Perfeita', 'concluido'], ['Go Go Squid!', 'concluido'], ['O Beijo da Sereia', 'concluido'],
+    ['O novo do Seo In-Guk', 'concluido'], ['O Amor Não Está Esgotado', 'concluido'],
+    ['Amor sob Investigação', 'concluido'], ['My Royal Nemesis', 'concluido'],
+    ['Dali and the Cocky Prince', 'concluido'], ['Aquela Noite Engravidei do CEO', 'concluido'],
+    ['Assustadoramente Apaixonados', 'concluido'], ['Um Amor Além de Você', 'concluido', 0, 'A Love Other Than Yours', '', 314939],
+    ['Um Grude de Amor', 'concluido'], ['The Early Spring', 'concluido'], ['Além das Nuvens', 'concluido'],
+    ['Um Choque de Amor', 'concluido'], ['O da vingança', 'concluido'], ['Well Dominated Love', 'concluido'],
+    ['Insubstituível', 'concluido', 0, '', 'Netflix'], ['Meu Chefe', 'concluido'], ['Namoro na Cozinha', 'concluido'],
+    ['Me Faça Vibrar', 'concluido'], ['My Bias, My Boss', 'concluido'], ['Amor Disfarçado', 'concluido'],
+    ['Love Has Fireworks', 'concluido'],
+    ['Quando Meu Amor Floresce', 'quero'], ['Pursuit of Jade', 'quero'], ['O Guia Prático do Amor', 'quero'],
+    ['Love in a Secret', 'quero'], ['Por Você', 'quero'],
+    ['Você é Meu Amor Destinado', 'quero', 0, 'You Are My Fateful Love'], ['My Love Eun Dong', 'quero'],
+    ['O do gênio', 'quero', 0, '', '', -1], ['Long Vacation', 'quero'], ['No Tail to Tell', 'quero'],
+    ['The Genius of Girlfriend', 'quero'], ['May I Love You?', 'quero', 0, '', 'Viki'],
+    ['Canto de Amor no Inverno', 'quero'], ['My Secret Terrius', 'quero'], ['A Esposa do Meu Marido', 'quero'],
+    ['Traços de Amor', 'quero'], ['100 Dias de Mentira', 'quero'], ['Isso se Chama Amor', 'quero'],
+    ['When I Met the Moon', 'quero'], ['Sniper Butterfly', 'quero'], ['Não Quero Fazer Nada', 'quero'],
+    ['Grau de Amor', 'quero'], ['Um Beijo por Dia', 'quero'], ['Uma Vez Casados', 'quero'], ['The Leading Star', 'quero'],
+  ];
+  const seedItems = () => SEED.map(([titulo, status, ep = 0, obs = '', onde = '', pin = 0], i) =>
+    ({ id: 's' + i, titulo, status, ep, eps: 0, nota: 0, obs, onde, atualizado: Date.now() - i * 1000,
+       pin: pin > 0 ? pin : 0, tmTried: pin < 0 }));
+  const statusLabel = Object.fromEntries(STATUS);
+  const $ = (id) => document.getElementById(id);
+  const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+  // ---------- dados ----------
+  let items = load();
+  let filter = 'todos', editingId = null, formStatus = 'assistindo', formNota = 0, formTm = null;
+
+  function load() {
+    let raw = localStorage.getItem(STORE);
+    if (!raw && bridge) { try { raw = bridge.load(); } catch (e) {} }
+    if (!raw) { const s = seedItems(); try { localStorage.setItem(STORE, JSON.stringify(s)); } catch (e) {} return s; }
+    try { const arr = JSON.parse(raw || '[]'); return Array.isArray(arr) ? arr.map(normalize).filter(Boolean) : []; }
+    catch (e) { return []; }
+  }
+  function normalize(d) {
+    if (!d || typeof d !== 'object' || !String(d.titulo || '').trim()) return null;
+    const n = (v) => Math.max(0, parseInt(v, 10) || 0);
+    return {
+      id: String(d.id || uid()), titulo: String(d.titulo).trim(), onde: String(d.onde || '').trim(),
+      ep: n(d.ep), eps: n(d.eps), status: statusLabel[d.status] ? d.status : (OLD_STATUS[d.status] || 'quero'),
+      nota: Math.min(5, n(d.nota)), obs: String(d.obs || ''), atualizado: Number(d.atualizado) || Date.now(),
+      tmdbId: n(d.tmdbId), poster: String(d.poster || ''), original: String(d.original || ''), ano: String(d.ano || ''),
+      tmAuto: !!d.tmAuto, tmTried: !!d.tmTried, pin: n(d.pin),
+    };
+  }
+  function save() {
+    const json = JSON.stringify(items);
+    try { localStorage.setItem(STORE, json); } catch (e) {}
+    if (bridge) { try { bridge.save(json); } catch (e) {} }
+  }
+  function uid() { return Date.now().toString(36) + Math.random().toString(36).slice(2, 7); }
+
+  // ---------- TMDB ----------
+  const TMDB_KEY = String(window.TMDB_KEY || '').trim();
+  const ASIA = ['KR', 'CN', 'TW', 'JP', 'TH', 'HK'];
+  const COUNTRY = { KR: 'Coreia', CN: 'China', TW: 'Taiwan', JP: 'Japão', TH: 'Tailândia', HK: 'Hong Kong' };
+  const img = (path, size = 'w185') => path ? `https://image.tmdb.org/t/p/${size}${path}` : '';
+  async function tmdb(path, params = {}) {
+    const u = new URL('https://api.themoviedb.org/3' + path);
+    const token = TMDB_KEY.startsWith('eyJ');
+    if (!token) u.searchParams.set('api_key', TMDB_KEY);
+    for (const [k, v] of Object.entries(params)) u.searchParams.set(k, v);
+    const r = await fetch(u, { headers: token ? { Authorization: 'Bearer ' + TMDB_KEY } : {} });
+    if (!r.ok) throw new Error('TMDB ' + r.status);
+    return r.json();
+  }
+  const isAsian = (r) => (r.origin_country || []).some((c) => ASIA.includes(c));
+  async function searchTv(q) {
+    const r = await tmdb('/search/tv', { query: q, language: 'pt-BR', include_adult: 'false' });
+    const res = r.results || [];
+    return res.filter(isAsian).concat(res.filter((x) => !isAsian(x)));
+  }
+  async function show(id) {
+    const d = await tmdb('/tv/' + id, { language: 'pt-BR' });
+    return { ...fromResult(d), eps: d.number_of_episodes || 0 };
+  }
+  const cleanTitle = (t) => t.replace(/\([^)]*\)/g, ' ').replace(/[^\p{L}\p{N}\s'’:,.!?-]/gu, ' ').replace(/\s+/g, ' ').trim();
+  async function episodes(id) {
+    try { return (await tmdb('/tv/' + id, { language: 'pt-BR' })).number_of_episodes || 0; } catch (e) { return 0; }
+  }
+  const fromResult = (r) => ({ tmdbId: r.id, poster: r.poster_path || '', original: r.original_name || '', ano: (r.first_air_date || '').slice(0, 4) });
+  const resultInfo = (r) => [r.original_name && r.original_name !== r.name ? r.original_name : '',
+    (r.origin_country || []).map((c) => COUNTRY[c] || c).join('/'), (r.first_air_date || '').slice(0, 4)].filter(Boolean).join(' · ');
+
+  // ---------- tema ----------
+  function applyTheme(t) {
+    document.documentElement.dataset.theme = t;
+    $('btnTheme').textContent = t === 'dark' ? '☀️' : '🌙';
+    document.querySelector('meta[name=theme-color]').content = t === 'dark' ? '#141218' : '#FEF7FF';
+    if (bridge) { try { bridge.setDark(t === 'dark'); } catch (e) {} }
+  }
+  applyTheme(localStorage.getItem(THEME) || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'));
+  $('btnTheme').onclick = () => {
+    const t = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
+    localStorage.setItem(THEME, t); applyTheme(t);
+  };
+
+  // ---------- render ----------
+  function render() {
+    $('stWant').textContent = items.filter((d) => d.status === 'quero').length;
+    $('stWatching').textContent = items.filter((d) => d.status === 'assistindo').length;
+    $('stDone').textContent = items.filter((d) => d.status === 'concluido').length;
+
+    const counts = { todos: items.length };
+    STATUS.forEach(([k]) => counts[k] = items.filter((d) => d.status === k).length);
+    $('chips').innerHTML = [['todos', 'Todos'], ...STATUS].map(([k, l]) =>
+      `<button class="chip ${filter === k ? 'on' : ''}" data-f="${k}">${l} · ${counts[k]}</button>`).join('');
+
+    const q = $('q').value.trim().toLocaleLowerCase('pt-BR');
+    const sort = $('sort').value;
+    let list = items.filter((d) => (filter === 'todos' || d.status === filter) &&
+      (!q || (d.titulo + ' ' + d.onde + ' ' + d.obs).toLocaleLowerCase('pt-BR').includes(q)));
+    list.sort(sort === 'az' ? (a, b) => a.titulo.localeCompare(b.titulo, 'pt-BR')
+      : sort === 'rating' ? (a, b) => b.nota - a.nota || a.titulo.localeCompare(b.titulo, 'pt-BR')
+      : (a, b) => b.atualizado - a.atualizado);
+
+    if (!list.length) {
+      $('list').innerHTML = items.length
+        ? `<div class="empty"><div>🔎</div>Nenhum dorama encontrado aqui.</div>`
+        : `<div class="empty"><div>🎬</div><b>Sua lista está vazia</b><br>Toque em <b>+ Adicionar</b> para cadastrar o primeiro dorama.</div>`;
+      return;
+    }
+    if (filter !== 'todos') { $('list').innerHTML = list.map(card).join(''); return; }
+    // Em "Todos", separa por seção: Assistindo, Quero assistir, Assistido
+    $('list').innerHTML = STATUS.map(([k, l]) => {
+      const part = list.filter((d) => d.status === k);
+      return part.length ? `<h2 class="section">${l} <small>${part.length}</small></h2>` + part.map(card).join('') : '';
+    }).join('');
+  }
+
+  function card(d) {
+    const pct = d.eps ? Math.min(100, Math.round(d.ep / d.eps * 100)) : 0;
+    const label = d.eps ? `Episódio <b>${d.ep}</b> de ${d.eps}`
+      : d.status === 'concluido' ? '<b>Assistido ✓</b>'
+      : d.ep === 0 ? 'Ainda não começou'
+      : `Parou no episódio <b>${d.ep}</b>`;
+    const stars = [1, 2, 3, 4, 5].map((n) =>
+      `<button class="${n <= d.nota ? 'on' : ''}" data-act="nota" data-n="${n}" aria-label="${n} estrela${n > 1 ? 's' : ''}">★</button>`).join('');
+    return `<article class="card" data-id="${esc(d.id)}">
+      <div class="card-top">
+        ${d.poster ? `<button class="poster-btn" data-act="edit"><img class="poster" loading="lazy" alt="" src="${img(d.poster)}"></button>`
+          : TMDB_KEY ? `<button class="poster-btn" data-act="edit"><div class="poster">🎬</div></button>` : ''}
+        <button class="card-title" data-act="edit">
+          <h3>${esc(d.titulo)}</h3>
+          <div class="meta"><span class="badge ${d.status}">${statusLabel[d.status]}</span>${d.onde ? `<span>📺 ${esc(d.onde)}</span>` : ''}</div>
+        </button>
+        <button class="edit" data-act="edit" aria-label="Editar">✏️</button>
+      </div>
+      ${d.status === 'concluido' && !d.eps ? `<div class="progress"><div class="prog-mid"><div class="prog-label" style="text-align:left">${label}</div></div></div>` : `<div class="progress">
+        <button class="step" data-act="minus" aria-label="Voltar um episódio">−</button>
+        <div class="prog-mid"><div class="prog-label">${label}</div>${d.eps ? `<div class="bar"><i style="width:${pct}%"></i></div>` : ''}</div>
+        <button class="step plus" data-act="plus" aria-label="Avançar um episódio">+</button>
+      </div>`}
+      <div class="stars">${stars}</div>
+      ${d.obs ? `<p class="obs">${esc(d.obs)}</p>` : ''}
+    </article>`;
+  }
+
+  // ---------- ações nos cartões ----------
+  $('list').addEventListener('click', (e) => {
+    const btn = e.target.closest('[data-act]'); if (!btn) return;
+    const d = items.find((x) => x.id === btn.closest('.card').dataset.id); if (!d) return;
+    const act = btn.dataset.act;
+    if (act === 'edit') return openForm(d);
+    if (act === 'plus') {
+      if (d.eps && d.ep >= d.eps) return toast('Esse já está no último episódio 😊');
+      d.ep++;
+      if (d.status === 'quero') d.status = 'assistindo';
+      if (d.eps && d.ep === d.eps) { d.status = 'concluido'; toast(`🎉 Terminou “${d.titulo}”! Que tal dar uma nota?`); }
+    } else if (act === 'minus') {
+      if (d.ep === 0) return;
+      d.ep--;
+      if (d.status === 'concluido' && d.eps && d.ep < d.eps) d.status = 'assistindo';
+    } else if (act === 'nota') {
+      const n = +btn.dataset.n; d.nota = d.nota === n ? 0 : n;
+    }
+    d.atualizado = Date.now(); save(); render();
+  });
+  $('chips').addEventListener('click', (e) => { const b = e.target.closest('[data-f]'); if (b) { filter = b.dataset.f; render(); } });
+  $('q').addEventListener('input', render);
+  $('sort').addEventListener('change', render);
+
+  // ---------- formulário ----------
+  function drawFormStatus() {
+    $('fStatus').innerHTML = STATUS.map(([k, l]) => `<button type="button" class="${formStatus === k ? 'on' : ''}" data-s="${k}">${l}</button>`).join('');
+  }
+  function drawFormNota() {
+    $('fNota').innerHTML = [1, 2, 3, 4, 5].map((n) => `<button type="button" class="${n <= formNota ? 'on' : ''}" data-n="${n}">★</button>`).join('');
+  }
+  $('fStatus').onclick = (e) => { const b = e.target.closest('[data-s]'); if (b) { formStatus = b.dataset.s; drawFormStatus(); } };
+  $('fNota').onclick = (e) => { const b = e.target.closest('[data-n]'); if (b) { const n = +b.dataset.n; formNota = formNota === n ? 0 : n; drawFormNota(); } };
+
+  function openForm(d) {
+    editingId = d ? d.id : null;
+    $('formTitle').textContent = d ? 'Editar dorama' : 'Novo dorama';
+    $('fTitulo').value = d ? d.titulo : '';
+    $('fOnde').value = d ? d.onde : '';
+    $('fEp').value = d ? d.ep : 0;
+    $('fEps').value = d && d.eps ? d.eps : '';
+    $('fObs').value = d ? d.obs : '';
+    formStatus = d ? d.status : 'quero';
+    formNota = d ? d.nota : 0;
+    formTm = d && d.tmdbId ? { tmdbId: d.tmdbId, poster: d.poster, original: d.original, ano: d.ano, tmAuto: d.tmAuto } : null;
+    $('tmResults').innerHTML = '';
+    drawTm();
+    $('btnDel').style.visibility = d ? 'visible' : 'hidden';
+    $('errTitulo').style.display = 'none';
+    drawFormStatus(); drawFormNota();
+    $('dlgEdit').showModal();
+    if (!d) setTimeout(() => $('fTitulo').focus(), 50);
+  }
+  $('btnAdd').onclick = () => openForm(null);
+  $('btnCancel').onclick = () => $('dlgEdit').close();
+  $('form').addEventListener('submit', (e) => {
+    e.preventDefault();
+    const titulo = $('fTitulo').value.trim();
+    if (!titulo) { $('errTitulo').style.display = 'block'; $('fTitulo').focus(); return; }
+    const eps = Math.max(0, parseInt($('fEps').value, 10) || 0);
+    let ep = Math.max(0, parseInt($('fEp').value, 10) || 0);
+    if (eps && ep > eps) ep = eps;
+    let status = formStatus;
+    if (eps && ep === eps && status === 'assistindo') status = 'concluido';
+    const data = { titulo, onde: $('fOnde').value.trim(), ep, eps, status, nota: formNota, obs: $('fObs').value.trim(), atualizado: Date.now(),
+      tmdbId: 0, poster: '', original: '', ano: '', tmAuto: false, ...(formTm || {}) };
+    if (editingId) Object.assign(items.find((x) => x.id === editingId), data);
+    else items.push({ id: uid(), ...data });
+    save(); $('dlgEdit').close();
+    toast(editingId ? 'Alterações salvas' : `“${titulo}” adicionado 💜`);
+    render();
+  });
+
+  function drawTm() {
+    $('btnTmSearch').style.display = TMDB_KEY ? '' : 'none';
+    const box = $('tmLinked');
+    box.classList.toggle('on', !!formTm);
+    if (formTm) box.innerHTML = `${formTm.poster ? `<img alt="" src="${img(formTm.poster, 'w92')}">` : ''}
+      <div><b>${esc(formTm.original || 'Vinculado ao TMDB')}</b><small>${esc(formTm.ano)}</small>
+      ${formTm.tmAuto ? '<small class="warn">Capa escolhida automaticamente: confira se é o dorama certo</small>' : ''}</div>
+      <button type="button" class="btn link" id="tmClear">Remover</button>`;
+    $('btnTmSearch').textContent = formTm ? '🔍 Trocar capa' : '🔍 Buscar capa e episódios';
+    $('lnkMdl').href = 'https://mydramalist.com/search?q=' + encodeURIComponent((formTm && formTm.original) || $('fTitulo').value.trim());
+  }
+  $('fTitulo').addEventListener('input', drawTm);
+  $('tmLinked').addEventListener('click', (e) => { if (e.target.id === 'tmClear') { formTm = null; drawTm(); } });
+  let lastResults = [];
+  $('btnTmSearch').onclick = async () => {
+    const q = $('fTitulo').value.trim();
+    if (!q) { $('errTitulo').style.display = 'block'; return; }
+    $('tmResults').innerHTML = '<div class="tm-msg">Procurando…</div>';
+    try {
+      lastResults = (await searchTv(q)).slice(0, 8);
+      $('tmResults').innerHTML = lastResults.length ? lastResults.map((r, i) => `<button type="button" class="tm-item" data-i="${i}">
+          ${r.poster_path ? `<img alt="" src="${img(r.poster_path, 'w92')}">` : '<div class="poster">🎬</div>'}
+          <div><b>${esc(r.name)}</b><small>${esc(resultInfo(r))}</small></div></button>`).join('')
+        : '<div class="tm-msg">Nada encontrado. Tente o nome em inglês ou o nome original.</div>';
+    } catch (e) {
+      $('tmResults').innerHTML = '<div class="tm-msg">Não foi possível buscar. Confira a internet e tente de novo.</div>';
+    }
+  };
+  $('tmResults').addEventListener('click', async (e) => {
+    const b = e.target.closest('[data-i]'); if (!b) return;
+    const r = lastResults[+b.dataset.i];
+    formTm = { ...fromResult(r), tmAuto: false };
+    $('tmResults').innerHTML = ''; drawTm();
+    const n = await episodes(r.id);
+    if (n) { $('fEps').value = n; toast(`${n} episódios`); }
+  });
+
+  // Busca automática de capas para quem ainda não tem
+  let coversRunning = false;
+  $('mCovers').onclick = () => runCovers();
+  async function runCovers(auto = false) {
+    if (!TMDB_KEY) return auto || toast('Busca de capas não configurada');
+    if (coversRunning) return toast('A busca já está rodando');
+    const todo = items.filter((d) => !d.tmdbId && !d.tmTried);
+    $('dlgMenu').close();
+    if (!todo.length) return auto || toast('Todos os doramas já foram procurados 😊');
+    coversRunning = true;
+    let found = 0, done = 0, offline = false;
+    for (const d of todo) {
+      try {
+        if (d.pin) {
+          const x = await show(d.pin);
+          Object.assign(d, { tmdbId: x.tmdbId, poster: x.poster, original: x.original, ano: x.ano, tmAuto: false, pin: 0, tmTried: true });
+          if (!d.eps && x.eps) { d.eps = x.eps; if (d.ep > d.eps) d.ep = d.eps; }
+          found++; done++; continue;
+        }
+        let r = (await searchTv(d.titulo)).find(isAsian);
+        const clean = cleanTitle(d.titulo);
+        if (!r && clean && clean !== d.titulo) r = (await searchTv(clean)).find(isAsian);
+        d.tmTried = true;
+        if (r) {
+          Object.assign(d, fromResult(r), { tmAuto: true });
+          if (!d.eps) { d.eps = await episodes(r.id); if (d.eps && d.ep > d.eps) d.ep = d.eps; }
+          found++;
+        }
+      } catch (e) { offline = true; break; }
+      done++;
+      if (done % 5 === 0) { toast(`Buscando capas… ${done}/${todo.length}`); save(); render(); }
+    }
+    coversRunning = false; save(); render();
+    toast(offline ? 'Sem internet: a busca parou. Tente de novo depois.'
+      : `${found} capa${found === 1 ? '' : 's'} encontrada${found === 1 ? '' : 's'}. Confira tocando no ✏️ de cada um.`);
+  }
+
+  $('btnDel').onclick = () => {
+    const d = items.find((x) => x.id === editingId); if (!d) return;
+    $('confirmText').textContent = `“${d.titulo}” será apagado da lista.`;
+    $('dlgConfirm').showModal();
+  };
+  $('cNo').onclick = () => $('dlgConfirm').close();
+  $('cYes').onclick = () => {
+    items = items.filter((x) => x.id !== editingId);
+    save(); $('dlgConfirm').close(); $('dlgEdit').close(); toast('Dorama excluído'); render();
+  };
+
+  // ---------- backup ----------
+  $('btnMenu').onclick = () => $('dlgMenu').showModal();
+  $('mClose').onclick = () => $('dlgMenu').close();
+  $('mExport').onclick = () => {
+    const json = JSON.stringify({ app: 'meu-mundo-kdrama', versao: 1, salvoEm: new Date().toISOString(), doramas: items }, null, 2);
+    const name = `kdramas-${new Date().toISOString().slice(0, 10)}.json`;
+    $('dlgMenu').close();
+    if (bridge) { bridge.exportBackup(name, json); return; }
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([json], { type: 'application/json' }));
+    a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+    toast('Cópia salva');
+  };
+  $('mImport').onclick = () => $('fileImport').click();
+  $('fileImport').onchange = async (e) => {
+    const f = e.target.files[0]; e.target.value = ''; if (!f) return;
+    try {
+      const parsed = JSON.parse(await f.text());
+      const arr = (Array.isArray(parsed) ? parsed : parsed.doramas || []).map(normalize).filter(Boolean);
+      if (!arr.length) throw new Error('vazio');
+      const byId = new Map(items.map((d) => [d.id, d]));
+      arr.forEach((d) => byId.set(d.id, d));
+      items = [...byId.values()];
+      save(); render(); $('dlgMenu').close();
+      toast(`${arr.length} dorama${arr.length > 1 ? 's' : ''} restaurado${arr.length > 1 ? 's' : ''} ✅`);
+    } catch (err) { toast('Esse arquivo não é uma cópia de segurança válida'); }
+  };
+  window.onBackupSaved = (ok) => toast(ok ? 'Cópia de segurança salva ✅' : 'Não foi possível salvar a cópia');
+
+  // ---------- utilidades ----------
+  let tt;
+  function toast(msg) { const t = $('toast'); t.textContent = msg; t.classList.add('show'); clearTimeout(tt); tt = setTimeout(() => t.classList.remove('show'), 2600); }
+
+  // Botão "voltar" do Android: fecha o que estiver aberto antes de sair do app
+  window.handleBack = () => {
+    for (const id of ['dlgConfirm', 'dlgEdit', 'dlgMenu']) if ($(id).open) { $(id).close(); return true; }
+    if ($('q').value) { $('q').value = ''; render(); return true; }
+    if (filter !== 'todos') { filter = 'todos'; render(); return true; }
+    return false;
+  };
+
+  render();
+  // Primeira abertura: busca as capas sozinho (se houver internet)
+  if (navigator.onLine !== false) setTimeout(() => runCovers(true), 800);
+})();
+</script>
+</body>
+</html>
