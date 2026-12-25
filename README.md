@@ -1,6 +1,8 @@
 # 💜 Meu Mundo K-Drama
 
-App Android simples para acompanhar doramas: o que está **assistindo**, o que **quer assistir** e o que **já assistiu**, com episódio em que parou, nota de 1 a 5 estrelas, capas e total de episódios vindos do TMDB.
+A simple Android app to keep track of K-dramas: what you are **watching**, what you **want to watch** and what you have **watched**. It saves the episode you stopped at and a rating from 1 to 5 stars, and gets covers and episode counts from TMDB.
+
+The app's interface is only available in Portuguese. The name means "My K-Drama World".
 
 <p>
 <img src="docs/tela-capas.png" width="200">
@@ -9,36 +11,36 @@ App Android simples para acompanhar doramas: o que está **assistindo**, o que *
 <img src="docs/tela-4-escuro.png" width="200">
 </p>
 
-## Instalar no celular
+## Install on your phone
 
-1. Abra a página de [**Releases**](../../releases/latest) no celular e toque no arquivo `.apk`.
-2. Quando o Android pedir, permita **instalar apps desconhecidos** para o navegador.
-3. Se o Play Protect avisar, toque em **Instalar mesmo assim** (o app não está na Play Store).
+1. Open the [**Releases**](../../releases/latest) page on your phone and tap the `.apk` file.
+2. When Android asks, allow your browser to **install unknown apps**.
+3. If Play Protect shows a warning, tap **Install anyway** (the app is not on the Play Store).
 
-Requer Android 8 ou mais novo. Os dados ficam só no celular; use o menu ⋮ para salvar uma cópia de segurança.
+Requires Android 8 or newer. Your data is stored on your phone, and Android's own cloud backup may include it if you have that turned on. The first time you open the app, it comes with a sample list. To save a backup yourself, open the ⋮ menu and tap **Salvar cópia de segurança** (Save backup).
 
-## Recursos
+## Features
 
-- Três listas: Assistindo, Quero assistir e Assistido, com contadores, busca e ordenação.
-- Botões − / + de episódio; ao chegar no último, o dorama vai sozinho para "Assistido".
-- Notas de 1 a 5 estrelas.
-- Capas e número de episódios pelo TMDB (busca manual no formulário ou automática para a lista toda).
-- Link para pesquisar o dorama no MyDramaList.
-- Tema claro e escuro, funciona sem internet (exceto capas), backup e restauração em arquivo.
+- Three lists with counters, search and sorting: **Assistindo** (Watching), **Quero assistir** (Want to watch) and **Assistido** (Watched).
+- − / + episode buttons. When you reach the last episode, the drama moves to **Assistido** (Watched) automatically.
+- Ratings from 1 to 5 stars.
+- Covers and episode counts from TMDB, searched manually in the form or automatically for the whole list.
+- A link to look up the drama on MyDramaList.
+- Light and dark themes, offline use (except covers), and backup and restore using a file.
 
-## Desenvolvimento
+## Development
 
-- Interface: `app/src/main/assets/index.html` (também abre direto no navegador).
-- Ponte Android (WebView, backup, botão voltar): `app/src/main/java/com/meumundokdrama/app/MainActivity.java`.
-- Chave do TMDB: copie `app/src/main/assets/config.example.js` para `config.js` e preencha.
+- Interface: `app/src/main/assets/index.html` (also opens directly in a browser).
+- Android bridge (WebView, backup, back button): `app/src/main/java/com/meumundokdrama/app/MainActivity.java`.
+- TMDB key: copy `app/src/main/assets/config.example.js` to `config.js` in the same folder and fill it in.
 
 ```sh
-export JAVA_HOME=/caminho/do/jdk17+ ANDROID_HOME=/caminho/do/android-sdk
+export JAVA_HOME=/path/to/jdk17+ ANDROID_HOME=/path/to/android-sdk
 ./gradlew assembleRelease
 ```
 
-Para assinar o release, crie `keystore.properties` (storeFile, storePassword, keyAlias, keyPassword). Atualizações precisam da mesma chave e de um `versionCode` maior.
+To sign the release, create `keystore.properties` (storeFile, storePassword, keyAlias, keyPassword). Updates need the same key and a higher `versionCode`.
 
 ---
 
-Este app usa a API do TMDB, mas não é endossado nem certificado pelo TMDB.
+This app uses the TMDB API but is not endorsed or certified by TMDB.
