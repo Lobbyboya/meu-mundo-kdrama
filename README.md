@@ -1,3 +1,5 @@
+<img src="docs/banner.svg" width="100%" alt="Meu Mundo K-Drama: remembers where you stopped. Android 8+.">
+
 # 💜 Meu Mundo K-Drama
 
 A simple Android app to keep track of K-dramas: what you are **watching**, what you **want to watch** and what you have **watched**. It saves the episode you stopped at and a rating from 1 to 5 stars, and gets covers and episode counts from TMDB.
